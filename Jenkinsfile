@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -15,7 +16,6 @@ pipeline {
         APP_NAME = 'shopcalc-35'
         APP_PORT = '8035'
         CONTAINER_PORT = '8080'
-        IMAGE_TAG = "shopcalc-35:${BUILD_NUMBER}"
     }
 
     stages {
@@ -88,17 +88,21 @@ pipeline {
                 sh '''
                     sleep 5
 
-                    RESULT1=$(curl -s -w "%{http_code}" \
-                      "http://localhost:8035/score?x=5")
+                    BODY1=$(curl -sS "http://localhost:8035/score?x=5")
+                    STATUS1=$(curl -sS -o /dev/null -w "%{http_code}" "http://localhost:8035/score?x=5")
 
-                    echo "First test: $RESULT1"
-                    echo "$RESULT1" | grep -q "20059"
+                    echo "First test: HTTP $STATUS1, result $BODY1"
 
-                    RESULT2=$(curl -s -w "%{http_code}" \
-                      "http://localhost:8035/score?x=-2")
+                    test "$STATUS1" = "200"
+                    test "$BODY1" = "59"
 
-                    echo "Second test: $RESULT2"
-                    echo "$RESULT2" | grep -q "200-11"
+                    BODY2=$(curl -sS "http://localhost:8035/score?x=-2")
+                    STATUS2=$(curl -sS -o /dev/null -w "%{http_code}" "http://localhost:8035/score?x=-2")
+
+                    echo "Second test: HTTP $STATUS2, result $BODY2"
+
+                    test "$STATUS2" = "200"
+                    test "$BODY2" = "-11"
 
                     echo "Both smoke tests passed!"
                 '''
