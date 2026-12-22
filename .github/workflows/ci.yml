@@ -28,6 +28,9 @@ jobs:
       - name: Run Maven tests
         run: mvn clean test
 
+      - name: Package application JAR
+        run: mvn package -DskipTests
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
